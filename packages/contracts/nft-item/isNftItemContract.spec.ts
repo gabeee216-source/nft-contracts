@@ -1,21 +1,20 @@
-import {Address, Cell, TonClient} from "ton";
 import {isNftItemContract} from "./isNftItemContract";
+import {NftItemLocal} from "./NftItemLocal";
+import {NftItemData} from "./NftItem.data";
+import {randomAddress} from "../../utils/randomAddress";
+
+const defaultConfig: NftItemData = {
+    index: 0,
+    collectionAddress: randomAddress(),
+    ownerAddress: randomAddress(),
+    content: '0.json',
+}
 
 describe('nft detector', () => {
     it('should detect nft', async () => {
-        let client = new TonClient({
-            endpoint: 'https://toncenter.com/api/v2/jsonRPC',
-            apiKey: 'd501ac81fedb6859076f536cbdadeaa2759e0ddd19d42e8d7ef7f0fd3cdeb062'
-        })
+        const nft = await NftItemLocal.createFromConfig(defaultConfig)
+        const isNft = await isNftItemContract(nft.address, nft.contract.codeCell, nft.contract.dataCell)
 
-        let address = Address.parse('EQCNtVgiIbVGXlBClDApbQjTUC_Zm_V8IhgUcwz8OS08-NgX')
-        let res = await client.getContractState(address)
-
-        let code = Cell.fromBoc(res.code!)[0]
-        let data = Cell.fromBoc(res.data!)[0]
-
-        let isCollection = await isNftItemContract(address, code, data)
-
-        expect(isCollection).toBe(true)
+        expect(isNft).toBe(true)
     })
 })

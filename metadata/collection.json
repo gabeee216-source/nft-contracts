@@ -1,0 +1,5 @@
+{
+  "name": "Testnet Sample Collection",
+  "description": "A free TON testnet NFT collection deployed from the nft-contracts repository.",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/2/2e/TON_ICON.png"
+}

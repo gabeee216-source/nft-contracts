@@ -2,6 +2,8 @@
 
 This repository is a collection of contracts for TON blockchain used at getgems.io
 
+To deploy a collection and mint a test NFT on TON testnet, follow [TESTNET_DEPLOY.md](TESTNET_DEPLOY.md).
+
 ### Including: 
 
 - standard NFT, collection, sale & marketplace implementations with tests

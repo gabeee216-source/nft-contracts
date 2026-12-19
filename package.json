@@ -5,6 +5,11 @@
   "main": "index.js",
   "author": "Narek Abovyan <xeroxaltox@gmail.com>",
   "license": "MIT",
+  "scripts": {
+    "test": "node scripts/patch-ton-contract-executor.js && jest",
+    "postinstall": "node scripts/patch-ton-contract-executor.js",
+    "deploy:testnet": "ts-node --transpile-only packages/contracts/testnet/deployTestnet.ts"
+  },
   "devDependencies": {
     "@types/bn.js": "^5.1.0",
     "@types/chai": "^4.3.3",
@@ -17,7 +22,7 @@
   "dependencies": {
     "@ton-community/func-js": "^0.7.0",
     "@ton.org/func-js": "^0.1.3",
-    "@ton/core": "^0.59.0",
+    "@ton/core": "^0.62.0",
     "@ton/crypto": "^3.3.0",
     "@ton/sandbox": "^0.22.0",
     "@ton/test-utils": "^0.4.2",
