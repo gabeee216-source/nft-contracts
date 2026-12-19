@@ -1,25 +1,24 @@
 //
-// Unlike ton-compiler's compileFunc this function don't include stdlib.fc
+// Cross-platform FunC compile helper. Uses the WASM compiler from
+// @ton-community/func-js so tests and deploy tooling work on Linux, macOS, and Windows.
+// Unlike ton-compiler's compileFunc this function does not include stdlib.fc.
 //
-import {readFile, writeFile} from "fs/promises";
-import {compileFift, executeFunc} from "ton-compiler";
-import {createTempFile} from "./createTempFile";
-import {Cell} from "ton";
+import { compileFunc as compileFuncJs } from "@ton-community/func-js";
+import { Cell } from "ton";
 
 export async function compileFunc(source: string): Promise<{ fiftContent: string, cell: Cell  }> {
-    let sourceFile = await createTempFile('.fc')
-    let fiftFile = await createTempFile('.fif')
-    try {
-        await writeFile(sourceFile.name, source)
-        executeFunc(['-PS', '-o', fiftFile.name, sourceFile.name])
-        let fiftContent = await readFile(fiftFile.name, 'utf-8')
-        fiftContent = fiftContent.slice(fiftContent.indexOf('\n') + 1)
+    const res = await compileFuncJs({
+        targets: ["main.fc"],
+        sources: {
+            "main.fc": source,
+        },
+    });
 
-        let codeCell = Cell.fromBoc(await compileFift(fiftContent))[0]
-
-        return { fiftContent, cell: codeCell }
-    } finally {
-        await sourceFile.destroy()
-        await fiftFile.destroy()
+    if (res.status === "error") {
+        throw new Error(res.message);
     }
+
+    const codeCell = Cell.fromBoc(Buffer.from(res.codeBoc, "base64"))[0];
+
+    return { fiftContent: res.fiftCode, cell: codeCell };
 }

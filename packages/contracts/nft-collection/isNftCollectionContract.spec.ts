@@ -1,20 +1,26 @@
-import {Address, Cell, TonClient} from "ton";
 import {isNftCollectionContract} from "./isNftCollectionContract";
-import {SmartContract} from "ton-contract-executor";
+import {NftCollectionLocal} from "./NftCollectionLocal";
+import {NftCollectionData} from "./NftCollection.data";
+import {randomAddress} from "../../utils/randomAddress";
+import {NftItemCodeCell} from "../nft-item/NftItem.source";
+
+const defaultConfig: NftCollectionData = {
+    ownerAddress: randomAddress(),
+    nextItemIndex: 0,
+    collectionContent: 'collection_content',
+    commonContent: 'common_content',
+    nftItemCode: NftItemCodeCell,
+    royaltyParams: {
+        royaltyFactor: 5,
+        royaltyBase: 100,
+        royaltyAddress: randomAddress()
+    }
+}
 
 describe('collection detector', () => {
     it('should detect nft collection', async () => {
-        let client = new TonClient({
-            endpoint: 'https://toncenter.com/api/v2/jsonRPC',
-        })
-
-        let address = Address.parse('EQC5RIVNDIX2pw-LHugckLEv82s9SpT7f-n-PnrQaCxcDQM6')
-        let res = await client.getContractState(address)
-
-        let code = Cell.fromBoc(res.code!)[0]
-        let data = Cell.fromBoc(res.data!)[0]
-
-        let isCollection = await isNftCollectionContract(await SmartContract.fromCell(code, data))
+        const collection = await NftCollectionLocal.createFromConfig(defaultConfig)
+        const isCollection = await isNftCollectionContract(collection.contract)
 
         expect(isCollection).toBe(true)
     })
