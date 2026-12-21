@@ -29,4 +29,5 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Review PR with Grok
         if: env.XAI_API_KEY != ''
-        run: grok -p "Review this PR for bugs" --always-approve
+        run: |
+          grok -p "Verify this pull request for bugs and correctness issues. Run 'gh pr diff ${{ github.event.pull_request.number }}' if you need to inspect the changes. If you find actionable bugs or correctness issues, run 'gh pr review ${{ github.event.pull_request.number }} --request-changes --body \"Request changes: <concise summary and affected files>\"'. If you find no actionable bugs or correctness issues, run 'gh pr review ${{ github.event.pull_request.number }} --approve --body \"Verified: no actionable bugs or correctness issues found.\"'." --always-approve
