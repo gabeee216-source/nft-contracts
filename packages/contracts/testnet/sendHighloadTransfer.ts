@@ -34,10 +34,17 @@ function usage(): never {
 
 export function resolveTransferAmount(amountInput: string, balance: bigint): bigint {
     if (amountInput.trim().toLowerCase() === "max") {
+        if (balance <= FEE_RESERVE) {
+            throw new Error("Wallet balance must exceed the 0.1 TON fee reserve");
+        }
         return balance - FEE_RESERVE;
     }
 
-    return toNano(amountInput);
+    const amount = toNano(amountInput);
+    if (amount <= 0n) {
+        throw new Error("Transfer amount must be greater than zero");
+    }
+    return amount;
 }
 
 export async function sendHighloadTransfer(destinationInput?: string, amountInput?: string) {
@@ -61,16 +68,10 @@ export async function sendHighloadTransfer(destinationInput?: string, amountInpu
     console.log(`Wallet status:    ${deployed ? "active" : "not deployed"}`);
     console.log(`Wallet balance:   ${fromNano(balance)} TON`);
 
-    const maxRequested = amountInput.trim().toLowerCase() === "max";
     const amount = resolveTransferAmount(amountInput, balance);
     console.log(`Recipient:        ${formatTestnetAddress(destination)}`);
     console.log(`Transfer amount:  ${fromNano(amount)} TON`);
 
-    if (amount <= 0n) {
-        throw new Error(maxRequested
-            ? "Wallet balance must exceed the 0.1 TON fee reserve"
-            : "Transfer amount must be greater than zero");
-    }
     if (balance < amount + FEE_RESERVE) {
         throw new Error(
             `Wallet must have at least ${fromNano(amount + FEE_RESERVE)} TON to cover the transfer and 0.1 TON fee reserve. Fund the Highload address above using Tonkeeper testnet and try again.`

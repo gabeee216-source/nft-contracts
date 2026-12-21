@@ -69,4 +69,18 @@ describe("Highload Wallet v2", () => {
     it("resolves max to the wallet balance minus the fee reserve", () => {
         expect(resolveTransferAmount("max", toNano("1"))).toBe(toNano("0.9"));
     });
+
+    it("rejects max when the balance cannot cover the fee reserve", () => {
+        expect(() => resolveTransferAmount("max", 0n))
+            .toThrow("Wallet balance must exceed the 0.1 TON fee reserve");
+        expect(() => resolveTransferAmount("max", toNano("0.1")))
+            .toThrow("Wallet balance must exceed the 0.1 TON fee reserve");
+    });
+
+    it("rejects zero or negative explicit transfer amounts", () => {
+        expect(() => resolveTransferAmount("0", toNano("1")))
+            .toThrow("Transfer amount must be greater than zero");
+        expect(() => resolveTransferAmount("-1", toNano("1")))
+            .toThrow("Transfer amount must be greater than zero");
+    });
 });
