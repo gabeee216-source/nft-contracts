@@ -1,5 +1,5 @@
 import { keyPairFromSeed, signVerify } from "@ton/crypto";
-import { Address, beginCell, loadMessage, toNano } from "@ton/core";
+import { Address, beginCell, comment, loadMessage, toNano } from "@ton/core";
 import { HighloadWalletV2 } from "./highloadWalletV2";
 import { resolveTransferAmount } from "./sendHighloadTransfer";
 
@@ -68,5 +68,37 @@ describe("Highload Wallet v2", () => {
 
     it("resolves max to the wallet balance minus the fee reserve", () => {
         expect(resolveTransferAmount("max", toNano("1"))).toBe(toNano("0.9"));
+    });
+
+    it("rejects max when the balance cannot cover the fee reserve", () => {
+        expect(() => resolveTransferAmount("max", 0n))
+            .toThrow("Wallet balance must exceed the 0.1 TON fee reserve");
+        expect(() => resolveTransferAmount("max", toNano("0.1")))
+            .toThrow("Wallet balance must exceed the 0.1 TON fee reserve");
+    });
+
+    it("rejects zero or negative explicit transfer amounts", () => {
+        expect(() => resolveTransferAmount("0", toNano("1")))
+            .toThrow("Transfer amount must be greater than zero");
+        expect(() => resolveTransferAmount("-1", toNano("1")))
+            .toThrow("Transfer amount must be greater than zero");
+    });
+
+    it("serializes a text comment in the outgoing transfer body", async () => {
+        const keyPair = keyPairFromSeed(Buffer.alloc(32, 7));
+        const wallet = await HighloadWalletV2.create(keyPair.publicKey);
+        const text = "b2616c05-925c-4835-9ba4-d11148da121a";
+        const message = wallet.createSignedTransferMessage({
+            transfers: [{
+                destination: Address.parse(`0:${"1".repeat(64)}`),
+                amount: toNano("0.001"),
+                body: comment(text),
+            }],
+            queryId: (BigInt(Math.floor(Date.now() / 1000) + 60) << 32n) | 1n,
+            secretKey: keyPair.secretKey,
+            includeStateInit: true,
+        });
+
+        expect(message.toBoc().length).toBeGreaterThan(0);
     });
 });

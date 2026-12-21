@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import { createInterface } from "readline/promises";
 import { stdin, stdout } from "process";
 import { mnemonicToPrivateKey } from "@ton/crypto";
-import { Address, fromNano, toNano } from "@ton/core";
+import { Address, comment, fromNano, toNano } from "@ton/core";
 import { TonClient } from "@ton/ton";
 import { loadEnvFile, readEnv, requireEnv } from "./loadEnv";
 import { HighloadWalletV2 } from "./highloadWalletV2";
@@ -29,18 +29,25 @@ function formatTestnetAddress(address: Address): string {
 }
 
 function usage(): never {
-    throw new Error("Usage: npm run highload:send:testnet -- <destination-address> <amount-in-TON|max>");
+    throw new Error("Usage: npm run highload:send:testnet -- <destination-address> <amount-in-TON|max> [text-comment]");
 }
 
 export function resolveTransferAmount(amountInput: string, balance: bigint): bigint {
     if (amountInput.trim().toLowerCase() === "max") {
+        if (balance <= FEE_RESERVE) {
+            throw new Error("Wallet balance must exceed the 0.1 TON fee reserve");
+        }
         return balance - FEE_RESERVE;
     }
 
-    return toNano(amountInput);
+    const amount = toNano(amountInput);
+    if (amount <= 0n) {
+        throw new Error("Transfer amount must be greater than zero");
+    }
+    return amount;
 }
 
-export async function sendHighloadTransfer(destinationInput?: string, amountInput?: string) {
+export async function sendHighloadTransfer(destinationInput?: string, amountInput?: string, commentText?: string) {
     if (!destinationInput || !amountInput) {
         usage();
     }
@@ -61,16 +68,16 @@ export async function sendHighloadTransfer(destinationInput?: string, amountInpu
     console.log(`Wallet status:    ${deployed ? "active" : "not deployed"}`);
     console.log(`Wallet balance:   ${fromNano(balance)} TON`);
 
-    const maxRequested = amountInput.trim().toLowerCase() === "max";
     const amount = resolveTransferAmount(amountInput, balance);
     console.log(`Recipient:        ${formatTestnetAddress(destination)}`);
     console.log(`Transfer amount:  ${fromNano(amount)} TON`);
-
-    if (amount <= 0n) {
-        throw new Error(maxRequested
-            ? "Wallet balance must exceed the 0.1 TON fee reserve"
-            : "Transfer amount must be greater than zero");
+    if (commentText) {
+        if (commentText.length > 200) {
+            throw new Error("Text comment must be 200 characters or fewer");
+        }
+        console.log(`Text comment:     ${commentText}`);
     }
+
     if (balance < amount + FEE_RESERVE) {
         throw new Error(
             `Wallet must have at least ${fromNano(amount + FEE_RESERVE)} TON to cover the transfer and 0.1 TON fee reserve. Fund the Highload address above using Tonkeeper testnet and try again.`
@@ -79,7 +86,7 @@ export async function sendHighloadTransfer(destinationInput?: string, amountInpu
 
     const queryId = createQueryId();
     const message = wallet.createSignedTransferMessage({
-        transfers: [{ destination, amount }],
+        transfers: [{ destination, amount, body: commentText ? comment(commentText) : undefined }],
         queryId,
         secretKey: keyPair.secretKey,
         includeStateInit: !deployed,
@@ -102,7 +109,7 @@ export async function sendHighloadTransfer(destinationInput?: string, amountInpu
 }
 
 if (require.main === module) {
-    sendHighloadTransfer(process.argv[2], process.argv[3]).catch((error) => {
+    sendHighloadTransfer(process.argv[2], process.argv[3], process.argv[4]).catch((error) => {
         const message = error instanceof Error ? error.message : String(error);
         console.error(`Highload transfer failed: ${message}`);
         process.exit(1);

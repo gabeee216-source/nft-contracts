@@ -96,7 +96,7 @@ The Highload Wallet v2 is a separate contract address; Tonkeeper does not native
 2. Run the command once with your recipient and amount:
 
    ```bash
-   npm run highload:send:testnet -- <recipient-address> <amount-in-TON|max>
+   npm run highload:send:testnet -- <recipient-address> <amount-in-TON|max> [text-comment]
    ```
 
 3. The command prints the derived Highload Wallet address. If it has no funds yet, send testnet TON to that address from Tonkeeper, then rerun the command. The first signed request includes the contract's initialization data if needed.
