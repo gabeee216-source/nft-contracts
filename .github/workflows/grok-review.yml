@@ -8,16 +8,25 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
+    env:
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Check Grok credentials
+        run: |
+          if [ -z "$XAI_API_KEY" ]; then
+            echo "::warning::Grok review skipped: add the XAI_API_KEY repository Actions secret."
+          else
+            echo "Grok credentials are configured."
+          fi
       - name: Install Grok CLI
+        if: env.XAI_API_KEY != ''
         run: |
           curl -fsSL https://x.ai/cli/unified/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Review PR with Grok
+        if: env.XAI_API_KEY != ''
         run: grok -p "Review this PR for bugs" --always-approve
-        env:
-          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
-          GH_TOKEN: ${{ github.token }}
