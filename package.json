@@ -8,7 +8,8 @@
   "scripts": {
     "test": "node scripts/patch-ton-contract-executor.js && jest",
     "postinstall": "node scripts/patch-ton-contract-executor.js",
-    "deploy:testnet": "ts-node --transpile-only packages/contracts/testnet/deployTestnet.ts"
+    "deploy:testnet": "ts-node --transpile-only packages/contracts/testnet/deployTestnet.ts",
+    "highload:send:testnet": "ts-node --transpile-only packages/contracts/testnet/sendHighloadTransfer.ts"
   },
   "devDependencies": {
     "@types/bn.js": "^5.1.0",
