@@ -18,7 +18,12 @@ jobs:
       - name: Check Grok credentials
         run: |
           if [ -z "$XAI_API_KEY" ]; then
-            echo "::warning::Grok review skipped: add the XAI_API_KEY repository Actions secret."
+            echo "::warning::Grok review skipped because XAI_API_KEY is not configured."
+            {
+              echo "## Grok review skipped"
+              echo
+              echo "The repository Actions secret \`XAI_API_KEY\` is missing. [Add it in repository settings](https://github.com/${GITHUB_REPOSITORY}/settings/secrets/actions), then rerun this workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Grok credentials are configured."
           fi
