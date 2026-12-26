@@ -88,6 +88,24 @@ Example links:
 2. Open the Getgems testnet collection link. If the image or name is missing, wait a minute and confirm the metadata URLs open in a browser.
 3. In a testnet wallet, the minted NFT should appear under collectibles after the item contract is active.
 
+## Send a TON transfer from a Highload Wallet v2
+
+The Highload Wallet v2 is a separate contract address; Tonkeeper does not natively manage or sign transfers for it. This command signs locally and submits a **testnet TON transfer only**. It does not send anything until you confirm by typing `SEND`.
+
+1. Use a dedicated 12- or 24-word mnemonic with no mainnet funds (TON mnemonics are not network-specific). Add it as `HIGHLOAD_MNEMONIC` in your local `.env`; do not commit `.env` or paste a recovery phrase into chat.
+2. Run the command once with your recipient and amount:
+
+   ```bash
+   npm run highload:send:testnet -- <recipient-address> <amount-in-TON|max>
+   ```
+
+3. The command prints the derived Highload Wallet address. If it has no funds yet, send testnet TON to that address from Tonkeeper, then rerun the command. The first signed request includes the contract's initialization data if needed.
+4. Check the printed address, recipient, amount, and balance. Type `SEND` only if they are correct.
+
+Use `max` as the amount to send the wallet balance minus the `0.1 TON` fee reserve. Otherwise, the wallet must retain at least `0.1 TON` beyond the requested amount. This initial tool sends ordinary TON transfers; it does not provide a Tonkeeper send screen or transfer NFTs/jettons.
+
+Highload Wallet v2 has limits on replay-protection storage and cleanup gas. Avoid using it for high-volume workloads unless you monitor those limits; a backlog of expired query IDs can prevent transactions from succeeding.
+
 ## Troubleshooting
 
 - **Missing TESTNET_MNEMONIC**: copy `.env.example` to `.env` and paste the 24 words on one line.
